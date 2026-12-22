@@ -13,9 +13,13 @@ account or a PCSS-operated server.
 
 - English and Chinese interface
 - Search, field filters, tag filters, sorting, and duplicate-CAS review
+- Multi-select and batch deletion/tagging within the current search/filter results
+- Restore deleted records from a searchable Trash with 1–14 day retention
 - Local SQLite inventory with transactional writes and rotating backups
 - JSON and CSV import/export with merge or replace workflows
 - Offline browsing, editing, deletion, filtering, and cached structure images
+- Offline entry using CAS, quantity, and storage location; missing identity is
+  completed with paced checks when online
 - On-demand PubChem properties and structures
 - UniChem mapping to ChEBI and ChEMBL
 - Optional EPA CompTox lookup with the user's API key stored in macOS Keychain
@@ -68,6 +72,11 @@ npm run release:verify
 ```
 
 The ad-hoc-signed Universal development app is written to `outputs/PCSS.app`.
+Rebuilds preserve the application directory so a Dock shortcut to
+`outputs/PCSS.app` keeps pointing to the latest build. Quit and reopen PCSS after
+a rebuild to load the updated code. A separate copy in `/Applications` is not
+updated by this development build.
+
 There is no standalone browser target or development server; the React UI is
 compiled only as an internal application resource.
 
@@ -75,7 +84,7 @@ compiled only as an internal application resource.
 
 - SQLite database: `~/Library/Application Support/PCSS/inventory.sqlite3`
 - Cached structures: `~/Library/Application Support/PCSS/StructureCache/`
-- Last 20 inventory snapshots: `~/Library/Application Support/PCSS/Backups/`
+- Up to 20 inventory snapshots, retained for 30 days: `~/Library/Application Support/PCSS/Backups/`
 - Optional CompTox key: macOS Keychain
 
 The first launch transactionally migrates the earlier
@@ -83,7 +92,21 @@ The first launch transactionally migrates the earlier
 only after SQLite confirms the write. Interface language remains in WebKit's
 local preference store.
 
-Use **Database settings → Data & Backup** to export JSON or CSV and to import a
+Use the **System settings** gear in the header to save the number of records per page
+(1–500, default 24). The same settings window groups Display, Database access,
+and Data & backup. Page controls appear above and below the results. Selections
+are retained across pages; changing the filter clears selection. **Select all**
+appears after clicking **Select** and includes every page of the current results.
+
+The selection toolbar applies to the current results only, including **Select
+all** and **Delete all**. Batch tags can be existing tags or newly typed labels.
+Deleted records appear in Trash, where the same search, filters, pagination,
+and selection controls remain available. Restore one entry or a selection before
+the chosen 1–14 day retention period expires. Existing deletions are not migrated.
+Automatic backups and unused structure images expire after 30 days and are
+cleaned at startup and hourly while running. User-exported files are unaffected.
+
+Use **System settings → Data & Backup** to export JSON or CSV and to import a
 file. JSON is the lossless backup format; CSV is intended for review and
 interchange.
 
